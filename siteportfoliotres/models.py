@@ -1,6 +1,6 @@
 from siteportfoliotres import database
 from datetime import datetime
-
+from zoneinfo import ZoneInfo
 
 
 
@@ -10,4 +10,9 @@ class EmailBancoDados(database.Model) :
     email = database.Column(database.String, nullable=False)
     telefone = database.Column(database.String,nullable= False)
     suamensagem = database.Column(database.Text,nullable =False)
-    data_envio = database.Column(database.DateTime, default=datetime.utcnow)
+    data_envio = database.Column(
+    database.DateTime,
+    default=lambda: datetime.now(
+        ZoneInfo("America/Sao_Paulo")
+    ).replace(tzinfo=None)
+)
