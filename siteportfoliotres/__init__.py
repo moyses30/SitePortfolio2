@@ -1,32 +1,45 @@
 
-from flask import Flask , render_template ,url_for ,request ,flash ,redirect
+from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
+from dotenv import load_dotenv
 import os
-import sqlalchemy
 
+# Carregar variáveis locais
+load_dotenv()
 
+# Criar aplicação Flask
 app = Flask(__name__)
-app.config['SECRET_KEY']= '6311cd5b4099931e9dc7624bc309610e'
 
-if os.getenv('DATABASE_URL'):
-    app.config['SQLALCHEMY_DATABASE_URI']= os.getenv("DATABASE_URL")
+# Corrigir pasta instance na Vercel
+if os.environ.get("VERCEL"):
+    app.instance_path = "/tmp/instance"
+    os.makedirs(app.instance_path, exist_ok=True)
 
-else:
-    app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///meubanco.db' # nome do banco
+# Configurar chave secreta
+secret_key = os.environ.get("SECRET_KEY")
 
-database= SQLAlchemy(app)
+if not secret_key:
+    raise RuntimeError("SECRET_KEY não configurada")
 
+app.config["SECRET_KEY"] = secret_key
+
+# Configurar banco de dados
+database_url = os.environ.get("DATABASE_URL")
+
+if os.environ.get("VERCEL") and not database_url:
+    raise RuntimeError("DATABASE_URL não configurada na Vercel")
+
+app.config["SQLALCHEMY_DATABASE_URI"] = (
+    database_url or "sqlite:///meubanco.db"
+)
+
+app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+
+# Inicializar SQLAlchemy
+database = SQLAlchemy(app)
+
+# Importar modelos
 from siteportfoliotres import models
 
-engine = sqlalchemy.create_engine(app.config['SQLALCHEMY_DATABASE_URI'] )
-inspector = sqlalchemy.inspect(engine)
-if not inspector.has_table('emailBancoDados'):
-    with app.app_context():
-        database.drop_all()
-        database.create_all()
-        print("base criada")
-
-else:
-
-    print('Base existente')
+# Importar rotas
 from siteportfoliotres import routes
