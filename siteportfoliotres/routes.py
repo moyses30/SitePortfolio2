@@ -3,7 +3,8 @@ from siteportfoliotres import app, database
 from siteportfoliotres.forms import EnviarEmail
 from siteportfoliotres.models import EmailBancoDados
 
-
+print('Executando routes.py')
+print('Endpoints registrados:',app.view_functions.keys())
 @app.route('/',  methods=['GET', 'POST'])
 def home():
     enviaremail = EnviarEmail()
